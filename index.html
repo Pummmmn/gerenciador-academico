@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador Acadêmico</title>
+
+    <link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>Gerenciador Acadêmico</h1>
+            <button class="theme-btn" onclick="toggleTheme()" title="Alternar Tema">☀️</button>
+        </header>
+
+        <div class="nav-wrapper">
+            <nav class="nav-scroller" id="navContainer"></nav>
+            <button class="add-btn-fixed" onclick="criarNovaMateria()" title="Nova Matéria">+</button>
+        </div>
+
+        <div id="view-dashboard">
+            <div id="dashboardHeader" style="margin-bottom: 20px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;">
+                <!-- Preenchido via JS -->
+            </div>
+
+            <div id="overviewSection" class="overview-section">
+                <div class="overview-cards">
+                    <div class="ov-card">
+                        <div class="ov-label">Total</div>
+                        <div class="ov-number" id="ovTotal">0</div>
+                    </div>
+                    <div class="ov-card">
+                        <div class="ov-label">Aprovado</div>
+                        <div class="ov-number color-success" id="ovAprovado">0</div>
+                    </div>
+                    <div class="ov-card">
+                        <div class="ov-label">De Exame</div>
+                        <div class="ov-number color-exam" id="ovExame">0</div>
+                    </div>
+                    <div class="ov-card">
+                        <div class="ov-label">Reprovado</div>
+                        <div class="ov-number color-danger" id="ovReprovado">0</div>
+                    </div>
+                    <div class="ov-card">
+                        <div class="ov-label">Em Risco</div>
+                        <div class="ov-number color-warning" id="ovRisco">0</div>
+                    </div>
+                    <div class="ov-card">
+                        <div class="ov-label">Andamento</div>
+                        <div class="ov-number color-info" id="ovAndamento">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="dashboard-grid" id="dashboardGrid"></div>
+            
+            <div id="emptyState" style="text-align: center; color: var(--text-sec); margin-top: 80px; display: none;">
+                <h2 style="color: var(--text-sec); font-size: 1.5em; margin-bottom: 10px;">Tudo vazio por aqui!</h2>
+                <p>Toque no botão <strong>+</strong> acima para começar.</p>
+            </div>
+
+            <div class="danger-zone" id="dangerZone">
+                <button class="btn-reset-all" onclick="limparTudo()">Apagar todo o histórico</button>
+            </div>
+        </div>
+
+        <div id="view-materia" style="display: none;">
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px;">
+                    <div style="display:flex; align-items:center; gap:10px;">
+                         <button class="btn-outline" style="width:auto; padding: 6px 12px; font-size: 1em;" onclick="voltarParaAnterior()" title="Voltar">&larr;</button>
+                         <h2 id="editMateriaTitle" style="margin:0;">Matéria</h2>
+                    </div>
+                    <button class="btn-danger-small" onclick="deletarMateriaAtual()">Excluir Matéria</button>
+                </div>
+
+                <div class="config-section">
+                    <div class="config-row">
+                        <div>
+                            <label>Nome da Disciplina</label>
+                            <input type="text" id="inputNomeMateria" placeholder="Ex: Cálculo I" oninput="atualizarDadosMateria()">
+                        </div>
+                        <div>
+                            <label>Média Alvo</label>
+                            <input type="number" inputmode="numeric" id="inputMediaAlvo" value="70"
+                                   onkeydown="if(['e', 'E', '+', '-', '.', ','].includes(event.key)) event.preventDefault();"
+                                   oninput="this.value = this.value.replace(/[^0-9]/g, ''); if(parseInt(this.value)>100)this.value=100; atualizarDadosMateria()">
+                        </div>
+                        <div>
+                            <label>Mín. Exame</label>
+                            <input type="number" inputmode="numeric" id="inputMinimoExame" value="40"
+                                   onkeydown="if(['e', 'E', '+', '-', '.', ','].includes(event.key)) event.preventDefault();"
+                                   oninput="this.value = this.value.replace(/[^0-9]/g, ''); if(parseInt(this.value)>100)this.value=100; atualizarDadosMateria()">
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 10px;">
+                        <label class="custom-weight-toggle">
+                            <input type="checkbox" id="checkCustomPeso" onchange="toggleCustomizacaoPeso(this.checked)">
+                            <span>Habilitar pesos personalizados</span>
+                        </label>
+                        <label class="custom-weight-toggle" style="color: var(--danger);">
+                            <input type="checkbox" id="checkDesistiu" onchange="toggleDesistencia(this.checked)">
+                            <span>Desisti da matéria (Reprovado)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div id="headerAvaliacoes" class="grid-header"></div>
+                <div id="listaAvaliacoes"></div>
+
+                <button class="btn-outline" onclick="adicionarAvaliacao()">+ Nova Avaliação</button>
+                
+                <div id="containerExame" class="exam-panel">
+                    <h3 style="color: var(--exam); margin-bottom: 10px; font-size: 1.1em;">Status: De Exame Final</h3>
+                    <p style="font-size: 0.9em; color: var(--text-sec); margin-bottom: 15px;" id="textoExameNecessario"></p>
+                    <div style="max-width: 250px;">
+                        <input type="number" inputmode="numeric" id="inputNotaExame" placeholder="Sua nota no Exame"
+                               onkeydown="if(['e', 'E', '+', '-', '.', ','].includes(event.key)) event.preventDefault();"
+                               oninput="this.value = this.value.replace(/[^0-9]/g, ''); if(parseInt(this.value)>100)this.value=100; atualizarNotaExame(this.value)">
+                    </div>
+                </div>
+
+                <div id="resultadoCalculo"></div>
+            </div>
+        </div>
+    </div> <script src="script.js"></script>
+
+</body>
+</html>
